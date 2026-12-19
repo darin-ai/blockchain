@@ -25,7 +25,7 @@ K = [
 def padding_(message):
     original_length = len(message) * 8
     data = list(message)
-    data.append(0x00)
+    data.append(0x80)
 
     while len(data) % 64 != 56:
         data.append(0)
@@ -54,8 +54,8 @@ def sha256_(message):
         for i in range(16,64):
             x=w[i-15]
             y=w[i-2]
-            s0= rotate_right_(x,7) ^ rotate_right_(y,18) ^ (x>>3)
-            s1= rotate_right_(x,17) ^ rotate_right_(y,19) ^ (x>>10)
+            s0= rotate_right_(x,7) ^ rotate_right_(x,18) ^ (x>>3)
+            s1= rotate_right_(y,17) ^ rotate_right_(y,19) ^ (y>>10)
 
             w.append((w[i-16]+s0+w[i-7]+s1) & 0xffffffff)
 
@@ -72,7 +72,7 @@ def sha256_(message):
             a,b,c,d,e,f,g,h=(t1+t2)&0xffffffff,a,b,c,(d+t1)&0xffffffff,e,f,g
 
         for i, value in enumerate([a,b,c,d,e,f,g,h]):
-            state[i]=(state[i]&0xffffffff)
+            state[i]=(state[i]+value)&0xffffffff
 
     return "".join(f"{value:08x}" for value in state)
 
