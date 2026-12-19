@@ -15,3 +15,13 @@ class Block:
     def calculate_hash(self):
         header = f"{self.index}|{self.previous_hash}|{self.merkle_root}|{self.timestamp}|{self.difficulty}|{self.nonce}"
         return sha256(header)
+
+    def mine(self):
+        target="0"*self.difficulty
+        self.nonce=0
+        self.hash = self.calculate_hash()
+        while not self.hash.startswith(target):
+            self.nonce+=1
+            self.hash = self.calculate_hash()
+
+        return self.hash
