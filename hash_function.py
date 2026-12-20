@@ -22,7 +22,7 @@ K = [
     0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
 ]
 
-def padding_(message):
+def padding(message):
     original_length = len(message) * 8
     data = list(message)
     data.append(0x80)
@@ -35,13 +35,13 @@ def padding_(message):
 
     return data
 
-def rotate_right_(x,n):
+def rotate_right(x,n):
     return ((x>>n) | (x<<(32-n))) & 0xffffffff
 
-def sha256_(message):
+def sha256(message):
     if isinstance(message, str):
         message= message.encode("utf-8")
-    data = padding_(message)
+    data = padding(message)
     state = H[:]
 
     for start in range(0, len(data), 64):
@@ -54,18 +54,18 @@ def sha256_(message):
         for i in range(16,64):
             x=w[i-15]
             y=w[i-2]
-            s0= rotate_right_(x,7) ^ rotate_right_(x,18) ^ (x>>3)
-            s1= rotate_right_(y,17) ^ rotate_right_(y,19) ^ (y>>10)
+            s0= rotate_right(x,7) ^ rotate_right(x,18) ^ (x>>3)
+            s1= rotate_right(y,17) ^ rotate_right(y,19) ^ (y>>10)
 
             w.append((w[i-16]+s0+w[i-7]+s1) & 0xffffffff)
 
         a,b,c,d,e,f,g,h=state
 
         for i in range(64):
-            s1=rotate_right_(e,6) ^ rotate_right_(e,11) ^ rotate_right_(e,25)
+            s1=rotate_right(e,6) ^ rotate_right(e,11) ^ rotate_right(e,25)
             ch=(e&f)^(~e&g)
             t1=(h+s1+ch+K[i]+w[i])& 0xffffffff
-            s0=rotate_right_(a,2) ^ rotate_right_(a,13) ^ rotate_right_(a,22)
+            s0=rotate_right(a,2) ^ rotate_right(a,13) ^ rotate_right(a,22)
             maj=(a&b)^(a&c)^(b&c)
             t2=(s0+maj)&0xffffffff
 

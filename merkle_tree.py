@@ -1,10 +1,10 @@
-from hash_function import sha256_
+from hash_function import sha256
 
-def merkle_root_(records):
+def merkle_root(records):
     if not records:
         raise ValueError("no transactions")
 
-    hashes = [sha256_(record) for record in records]
+    hashes = [sha256(record) for record in records]
     while len(hashes)>1:
         if len(hashes)%2!=0:
             hashes.append(hashes[-1])
@@ -12,7 +12,7 @@ def merkle_root_(records):
         new_hashes = []
         for i in range(0, len(hashes), 2):
             combined=hashes[i]+hashes[i+1]
-            new_hashes.append(sha256_(combined))
+            new_hashes.append(sha256(combined))
 
         hashes=new_hashes
     return hashes[0]
