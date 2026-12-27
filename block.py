@@ -1,27 +1,31 @@
+import json  
+from copy import deepcopy  
 from hash_function import sha256
 from merkle_tree import merkle_root
+from signature import sign  
+
 
 class Block:
-    def __init__(self,index,records,previous_hash,timestamp,difficulty):
+    def __init__(self, index, records, previous_hash, timestamp, validator):  
         self.index = index
-        self.records = records[:]
+        self.records = deepcopy(records)  
         self.previous_hash = previous_hash
         self.timestamp = timestamp
-        self.difficulty = difficulty
-        self.nonce = 0
-        self.merkle_root = merkle_root(records)
-        self.hash = self.calculate_hash()
+        self.validator = validator  
+        self.signature = None  
+        self.merkle_root = self.calculate_merkle_root()  
+        self.hash = self.calculate_hash()  
 
-    def calculate_hash(self):
-        header = f"{self.index}|{self.previous_hash}|{self.merkle_root}|{self.timestamp}|{self.difficulty}|{self.nonce}"
-        return sha256(header)
+    def calculate_merkle_root(self):  
+        records = [json.dumps(tx, sort_keys=True, separators=(",", ":")) for tx in self.records]  
+        return merkle_root(records)  
 
-    def mine(self):
-        target="0"*self.difficulty
-        self.nonce=0
-        self.hash = self.calculate_hash()
-        while not self.hash.startswith(target):
-            self.nonce+=1
-            self.hash = self.calculate_hash()
+    def header(self):  
+        return f"{self.index}|{self.previous_hash}|{self.merkle_root}|{self.timestamp}|{self.validator}"  
 
-        return self.hash
+    def calculate_hash(self):  
+        return sha256(self.header())  
+
+    def sign_block(self, private_key):  
+        self.signature = sign(self.header(), private_key)
+        return self.signature  
