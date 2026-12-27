@@ -6,6 +6,9 @@ from encryption import generate_keys
 from signature import verify  
 from pos import choose_validator
 from pos import stake, unstake, get_stakes
+from verification import check_chain
+from storage import save_chain, load_blocks
+from attacks import run_attacks
 
 from transactions import (  
     gen_transaction_id,  
@@ -238,4 +241,16 @@ if __name__ == "__main__":
 
     blockchain.add_block(wallet)  
 
-    print("Alisher locked:", get_stakes(blockchain.utxos).get(alisher, 0))  
+    print("Alisher locked:", get_stakes(blockchain.utxos).get(alisher, 0))
+
+    valid, message, verified_utxos = check_chain(blockchain.chain)
+    print(message)
+    
+    save_chain(blockchain, "experiment_chain.json")  
+
+    saved_blocks = load_blocks("experiment_chain.json")  
+    valid, message, _ = check_chain(saved_blocks)  
+
+    print("Saved blockchain:", message)
+
+    run_attacks("experiment_chain.json", wallet)
