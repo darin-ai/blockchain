@@ -44,3 +44,22 @@ def load_blocks(filename):
         blocks.append(block)  
 
     return blocks  
+
+def load_client(filename, blockchain_class):  
+    from verification import check_chain  
+
+    data = json.loads(Path(filename).read_text(encoding="utf-8"))  
+    blocks = load_blocks(filename)  
+
+    valid, message, utxos = check_chain(blocks)  
+
+    if not valid:  
+        raise ValueError(message)  
+
+    blockchain = blockchain_class.__new__(blockchain_class)  
+    blockchain.chain = blocks  
+    blockchain.utxos = utxos  
+    blockchain.accounts = data["accounts"]  
+    blockchain.pending = data["pending"]  
+
+    return blockchain  

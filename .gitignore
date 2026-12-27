@@ -2,3 +2,8 @@ wallet.json
 .venv/
 .idea/
 __pycache__/
+demo_wallet.json
+attack_*.json
+chain_a2.json
+demo_chain.json
+experiment_chain.json
